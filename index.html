@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentSpace | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ============ LOGIN PAGE ============ -->
+    <section id="loginPage" class="login-page">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+
+        <div class="login-card">
+            <div class="logo">✦</div>
+            <p class="eyebrow">STUDENT PORTAL</p>
+            <h1>Welcome Back.</h1>
+            <p class="login-description">Sign in to access your academic dashboard.</p>
+
+            <form id="loginForm">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username" required>
+
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                    <button type="button" id="togglePassword">Show</button>
+                </div>
+
+                <p id="errorMessage"></p>
+                <button type="submit" class="login-button">Sign In →</button>
+            </form>
+
+            <p class="login-footer">Your journey. Your progress.</p>
+
+            <div class="creator-credential">
+                <div class="creator-divider"></div>
+                <p class="creator-label">ABOUT THE CREATOR</p>
+                <h3>Hi, I'm Dirk.</h3>
+                <p>I'm the creator of this website you're using. Thank you for visiting StudentSpace!</p>
+                <a href="#credentials" class="creator-credentials-link">View My Credentials →</a>
+                <div class="creator-social-links">
+                    <a href="https://github.com/Sunsparkz" target="_blank" rel="noopener" class="creator-social-btn github-btn">GitHub</a>
+                    <a href="https://www.facebook.com/dirkleonel.deocampo" target="_blank" rel="noopener" class="creator-social-btn facebook-btn">Facebook</a>
+                    <a href="mailto:dirkleoneld@gmail.com" class="creator-social-btn email-btn">Email</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MAIN DASHBOARD ============ -->
+    <div id="dashboardPage" class="dashboard hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">✦</span>
+                <span>Student<span class="brand-light">Space</span></span>
+            </div>
+            <p class="menu-label">MENU</p>
+            <nav>
+                <a href="#overview" class="nav-link active"><span class="nav-icon">◫</span><span class="nav-text">Overview</span></a>
+                <a href="#grades" class="nav-link"><span class="nav-icon">◈</span><span class="nav-text">Grades</span></a>
+                <a href="#attendance" class="nav-link"><span class="nav-icon">◷</span><span class="nav-text">Attendance</span></a>
+                <a href="#assignments" class="nav-link"><span class="nav-icon">✓</span><span class="nav-text">Assignments</span></a>
+                <a href="#schedule" class="nav-link"><span class="nav-icon">▦</span><span class="nav-text">Schedule</span></a>
+                <a href="#library" class="nav-link"><span class="nav-icon">❖</span><span class="nav-text">Library</span></a>
+                <a href="#notes" class="nav-link"><span class="nav-icon">✎</span><span class="nav-text">Notes</span></a>
+                <a href="#focus" class="nav-link"><span class="nav-icon">◉</span><span class="nav-text">Focus Timer</span></a>
+                <a href="#achievements" class="nav-link"><span class="nav-icon">★</span><span class="nav-text">Achievements</span></a>
+                <a href="#settings" class="nav-link"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></a>
+                <a href="#credentials" class="nav-link"><span class="nav-icon">✧</span><span class="nav-text">Credentials</span></a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button id="themeToggle" class="theme-button">
+                    <span id="themeIcon">☾</span>
+                    <span id="themeText" class="nav-text">Dark Mode</span>
+                </button>
+                <div class="profile-mini">
+                    <div class="avatar" id="profileAvatar">D</div>
+                    <div>
+                        <strong id="profileName">Dirk Leonel</strong>
+                        <small id="profileRole">Student</small>
+                    </div>
+                </div>
+                <button id="logoutButton" class="logout-button">↪ Log out</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">STUDENT PORTAL</p>
+                    <h2>Dashboard</h2>
+                </div>
+                <div class="school-year">
+                    <span class="status-dot"></span>
+                    Academic Year 2026–2027
+                </div>
+            </header>
+
+            <!-- OVERVIEW -->
+            <section id="overview" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">WELCOME BACK</p>
+                        <h3 id="overviewGreeting">Hello, Student</h3>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green">✧</div>
+                        <p>Average Grade</p>
+                        <h2 id="statAvg">—</h2>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">◷</div>
+                        <p>Attendance</p>
+                        <h2 id="statAtt">—</h2>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon pink">✓</div>
+                        <p>Pending Tasks</p>
+                        <h2 id="statTasks">0</h2>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">★</div>
+                        <p>Total XP</p>
+                        <h2 id="statXP">0</h2>
+                    </div>
+                </div>
+                <div class="overview-grid">
+                    <div class="overview-col">
+                        <h4>Upcoming Deadlines</h4>
+                        <div id="deadlinesList" class="list-container"></div>
+                    </div>
+                    <div class="overview-col">
+                        <h4>Recent Activity</h4>
+                        <div id="activityList" class="list-container"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GRADES -->
+            <section id="grades" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ACADEMIC PERFORMANCE</p>
+                        <h3>My Subject Grades</h3>
+                    </div>
+                </div>
+                <div class="grades-layout">
+                    <div class="grades-table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>SUBJECT</th><th>CODE</th><th>GRADE</th><th>STATUS</th></tr>
+                            </thead>
+                            <tbody id="gradesTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Performance Analytics</h4>
+                        <div id="gradeChart" class="bar-chart"></div>
+                    </div>
+                </div>
+                <div class="grade-footer">
+                    <p>Changes saved automatically.</p>
+                    <button id="resetGrades" class="text-button">Reset grades</button>
+                </div>
+            </section>
+
+            <!-- ATTENDANCE -->
+            <section id="attendance" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">SCHOOL YEAR 2026–2027</p>
+                        <h3>Attendance Calendar</h3>
+                    </div>
+                    <span class="section-tag" id="attPercent">0% Present</span>
+                </div>
+                <div class="calendar-navigation">
+                    <button id="previousMonth" class="calendar-arrow">‹</button>
+                    <h3 id="calendarMonth">July 2026</h3>
+                    <button id="nextMonth" class="calendar-arrow">›</button>
+                </div>
+                <div class="calendar-grid">
+                    <div class="weekday">Sun</div>
+                    <div class="weekday">Mon</div>
+                    <div class="weekday">Tue</div>
+                    <div class="weekday">Wed</div>
+                    <div class="weekday">Thu</div>
+                    <div class="weekday">Fri</div>
+                    <div class="weekday">Sat</div>
+                    <div id="calendarDays" class="calendar-days"></div>
+                </div>
+                <div class="attendance-summary">
+                    <div><span class="legend-dot present-dot"></span>Present</div>
+                    <div><span class="legend-dot absent-dot"></span>Absent</div>
+                    <div><span class="legend-dot late-dot"></span>Late</div>
+                    <div><span class="legend-dot no-class-dot"></span>No record</div>
+                </div>
+                <div class="attendance-editor">
+                    <div>
+                        <p class="eyebrow">EDIT ATTENDANCE</p>
+                        <h4 id="selectedDate">Select a date</h4>
+                    </div>
+                    <div class="attendance-controls">
+                        <select id="attendanceStatus">
+                            <option value="present">Present</option>
+                            <option value="absent">Absent</option>
+                            <option value="late">Late</option>
+                            <option value="none">No record</option>
+                        </select>
+                        <button id="saveAttendance" class="primary-button">Save</button>
+                    </div>
+                    <p class="helper-text">Select a calendar date, choose its status, and press Save.</p>
+                </div>
+            </section>
+
+            <!-- ASSIGNMENTS -->
+            <section id="assignments" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">TASK MANAGER</p>
+                        <h3>Assignments</h3>
+                    </div>
+                </div>
+                <form id="assignmentForm" class="inline-form">
+                    <input type="text" id="assnTitle" placeholder="Title" required>
+                    <input type="text" id="assnSubject" placeholder="Subject" required>
+                    <input type="date" id="assnDeadline" required>
+                    <button type="submit" class="primary-button">Add Task</button>
+                </form>
+                <div id="assignmentsList" class="assignments-grid"></div>
+            </section>
+
+            <!-- SCHEDULE -->
+            <section id="schedule" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">WEEKLY TIMETABLE</p>
+                        <h3>Class Schedule</h3>
+                    </div>
+                </div>
+                <form id="scheduleForm" class="inline-form">
+                    <select id="schedDay">
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                    </select>
+                    <input type="time" id="schedTime" required>
+                    <input type="text" id="schedSubject" placeholder="Subject" required>
+                    <input type="text" id="schedRoom" placeholder="Room">
+                    <button type="submit" class="primary-button">Add Class</button>
+                </form>
+                <div id="scheduleGrid" class="schedule-table"></div>
+            </section>
+
+            <!-- LIBRARY -->
+            <section id="library" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ICT · LEARNING MATERIALS</p>
+                        <h3>Subject Library</h3>
+                    </div>
+                    <span class="section-tag" id="libraryCount">0 resources</span>
+                </div>
+                <div class="library-toolbar">
+                    <input type="search" id="librarySearch" class="library-search" placeholder="Search tutorials, topics, platforms..." aria-label="Search the library">
+                    <div class="filter-chips" id="libraryFilters"></div>
+                </div>
+                <div class="library-grid" id="libraryGrid"></div>
+                <p class="library-empty hidden" id="libraryEmpty">No materials match your search. Try another keyword.</p>
+            </section>
+
+            <!-- NOTES -->
+            <section id="notes" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PERSONAL SPACE</p>
+                        <h3>My Notes</h3>
+                    </div>
+                </div>
+                <form id="noteForm" class="inline-form">
+                    <input type="text" id="noteTitle" placeholder="Note Title" required>
+                    <input type="text" id="noteSubject" placeholder="Subject (optional)">
+                    <button type="submit" class="primary-button">Add Note</button>
+                </form>
+                <div id="notesGrid" class="notes-grid"></div>
+            </section>
+
+            <!-- FOCUS TIMER -->
+            <section id="focus" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PRODUCTIVITY</p>
+                        <h3>Study Focus Timer</h3>
+                    </div>
+                </div>
+                <div class="timer-container">
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+                    <div class="timer-mode" id="timerMode">Focus Mode</div>
+                    <div class="timer-controls">
+                        <button id="timerStart" class="primary-button">Start</button>
+                        <button id="timerReset" class="text-button">Reset</button>
+                    </div>
+                    <div class="timer-settings">
+                        <label>Focus (min): <input type="number" id="focusDuration" value="25" min="1" max="60"></label>
+                        <label>Break (min): <input type="number" id="breakDuration" value="5" min="1" max="30"></label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACHIEVEMENTS -->
+            <section id="achievements" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PROGRESS</p>
+                        <h3>Achievements & Streaks</h3>
+                    </div>
+                </div>
+                <div class="achievements-layout">
+                    <div class="xp-card">
+                        <h4>Study Streak</h4>
+                        <div class="streak-display"><span id="streakCount">0</span> Days 🔥</div>
+                        <div class="xp-bar-container">
+                            <div class="xp-bar" id="xpBar"></div>
+                        </div>
+                        <p id="xpText">0 / 100 XP to next level</p>
+                    </div>
+                    <div class="badges-grid" id="badgesGrid"></div>
+                </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section id="settings" class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">PREFERENCES</p>
+                        <h3>Customization & Profile</h3>
+                    </div>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-col">
+                        <h4>Profile</h4>
+                        <label>Display Name</label>
+                        <input type="text" id="settingsName" placeholder="Your Name">
+                        <label>Bio</label>
+                        <textarea id="settingsBio" placeholder="Tell us about yourself..."></textarea>
+                        <button id="saveProfile" class="primary-button">Save Profile</button>
+                    </div>
+                    <div class="settings-col">
+                        <h4>Appearance</h4>
+                        <label>Accent Color</label>
+                        <div class="color-picker">
+                            <button class="color-btn" data-color="#8272c9" style="background:#8272c9"></button>
+                            <button class="color-btn" data-color="#d980a0" style="background:#d980a0"></button>
+                            <button class="color-btn" data-color="#6b9bd6" style="background:#6b9bd6"></button>
+                            <button class="color-btn" data-color="#70b58d" style="background:#70b58d"></button>
+                            <button class="color-btn" data-color="#e6b85c" style="background:#e6b85c"></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CREDENTIALS -->
+            <section id="credentials" class="content-card credentials-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">ACHIEVEMENTS</p>
+                        <h3>My Portfolio</h3>
+                    </div>
+                    <span class="section-tag">Verified by me</span>
+                </div>
+                <h4 class="credentials-title">Certificates & Awards</h4>
+                <div class="credentials-grid">
+                    <div class="credential-card">
+                        <div class="credential-icon">✦</div>
+                        <h5>Certificate Title (soon)</h5>
+                        <p>Immaculate Conception Polytechnic · 2026 - 2027</p>
+                    </div>
+                    <div class="credential-card">
+                        <div class="credential-icon">✦</div>
+                        <h5>Certificate Title (soon)</h5>
+                        <p>Immaculate Conception Polytechnic · 2026 - 2027</p>
+                    </div>
+                    <div class="credential-card">
+                        <div class="credential-icon">✦</div>
+                        <h5>Award / Recognition (soon)</h5>
+                        <p>Immaculate Conception Polytechnic · 2026 - 2027</p>
+                    </div>
+                </div>
+                <h4 class="credentials-title">Skills</h4>
+                <div class="skill-chips">
+                    <span>Java</span>
+                    <span>JavaScript</span>
+                    <span>Python</span>
+                    <span>SQL</span>
+                </div>
+                <h4 class="credentials-title">Contact & Links</h4>
+                <div class="contact-row">
+                    <a href="mailto:dirkleoneld@gmail.com">✉ dirkleoneld@gmail.com</a>
+                    <a href="https://github.com/Sunsparkz" target="_blank" rel="noopener">GitHub ↗</a>
+                    <a href="https://www.facebook.com/dirkleonel.deocampo" target="_blank" rel="noopener">Facebook ↗</a>
+                </div>
+            </section>
+
+            <footer>
+                <p>Made with care ✦ StudentSpace</p>
+                <p>Academic Dashboard · 2026–2027</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
