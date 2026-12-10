@@ -33,7 +33,22 @@
                     <button type="button" id="togglePassword">Show</button>
                 </div>
 
-                <p id="errorMessage"></p>
+                <label for="strand">Strand</label>
+                <select id="strand" required>
+                    <option value="">Select your strand</option>
+                    <option value="ACS">ACS</option>
+                    <option value="ICT">ICT</option>
+                    <option value="EMC">EMC</option>
+                </select>
+
+                <label for="course">Course</label>
+                <select id="course" required>
+                    <option value="">Select your course</option>
+                    <option value="ACAD">ACAD</option>
+                    <option value="TECHPRO">TECHPRO</option>
+                </select>
+
+                <p id="errorMessage" role="alert" aria-live="polite"></p>
                 <button type="submit" class="login-button">Sign In →</button>
             </form>
 
@@ -72,8 +87,6 @@
                 <a href="#schedule" class="nav-link"><span class="nav-icon">▦</span><span class="nav-text">Schedule</span></a>
                 <a href="#library" class="nav-link"><span class="nav-icon">❖</span><span class="nav-text">Library</span></a>
                 <a href="#notes" class="nav-link"><span class="nav-icon">✎</span><span class="nav-text">Notes</span></a>
-                <a href="#focus" class="nav-link"><span class="nav-icon">◉</span><span class="nav-text">Focus Timer</span></a>
-                <a href="#achievements" class="nav-link"><span class="nav-icon">★</span><span class="nav-text">Achievements</span></a>
                 <a href="#settings" class="nav-link"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></a>
                 <a href="#credentials" class="nav-link"><span class="nav-icon">✧</span><span class="nav-text">Credentials</span></a>
             </nav>
@@ -100,9 +113,12 @@
                     <p class="eyebrow">STUDENT PORTAL</p>
                     <h2>Dashboard</h2>
                 </div>
-                <div class="school-year">
-                    <span class="status-dot"></span>
-                    Academic Year 2026–2027
+                <div class="topbar-right">
+                    <div class="school-year">
+                        <span class="status-dot"></span>
+                        Academic Year 2026–2027
+                    </div>
+                    <div class="live-clock" id="liveClock">Loading time...</div>
                 </div>
             </header>
 
@@ -112,6 +128,10 @@
                     <div>
                         <p class="eyebrow">WELCOME BACK</p>
                         <h3 id="overviewGreeting">Hello, Student</h3>
+                        <div class="student-academic-info">
+                            <span id="displayStrand">Strand: —</span>
+                            <span id="displayCourse">Course: —</span>
+                        </div>
                     </div>
                 </div>
                 <div class="stats-grid">
@@ -129,11 +149,6 @@
                         <div class="stat-icon pink">✓</div>
                         <p>Pending Tasks</p>
                         <h2 id="statTasks">0</h2>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon purple">★</div>
-                        <p>Total XP</p>
-                        <h2 id="statXP">0</h2>
                     </div>
                 </div>
                 <div class="overview-grid">
@@ -287,7 +302,7 @@
                 <div class="section-heading">
                     <div>
                         <p class="eyebrow">PERSONAL SPACE</p>
-                        <h3>My Notes</h3>
+                        <h3>My Important Notes</h3>
                     </div>
                 </div>
                 <form id="noteForm" class="inline-form">
@@ -296,49 +311,6 @@
                     <button type="submit" class="primary-button">Add Note</button>
                 </form>
                 <div id="notesGrid" class="notes-grid"></div>
-            </section>
-
-            <!-- FOCUS TIMER -->
-            <section id="focus" class="content-card">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">PRODUCTIVITY</p>
-                        <h3>Study Focus Timer</h3>
-                    </div>
-                </div>
-                <div class="timer-container">
-                    <div class="timer-display" id="timerDisplay">25:00</div>
-                    <div class="timer-mode" id="timerMode">Focus Mode</div>
-                    <div class="timer-controls">
-                        <button id="timerStart" class="primary-button">Start</button>
-                        <button id="timerReset" class="text-button">Reset</button>
-                    </div>
-                    <div class="timer-settings">
-                        <label>Focus (min): <input type="number" id="focusDuration" value="25" min="1" max="60"></label>
-                        <label>Break (min): <input type="number" id="breakDuration" value="5" min="1" max="30"></label>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ACHIEVEMENTS -->
-            <section id="achievements" class="content-card">
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">PROGRESS</p>
-                        <h3>Achievements & Streaks</h3>
-                    </div>
-                </div>
-                <div class="achievements-layout">
-                    <div class="xp-card">
-                        <h4>Study Streak</h4>
-                        <div class="streak-display"><span id="streakCount">0</span> Days 🔥</div>
-                        <div class="xp-bar-container">
-                            <div class="xp-bar" id="xpBar"></div>
-                        </div>
-                        <p id="xpText">0 / 100 XP to next level</p>
-                    </div>
-                    <div class="badges-grid" id="badgesGrid"></div>
-                </div>
             </section>
 
             <!-- SETTINGS -->
@@ -357,6 +329,18 @@
                         <label>Bio</label>
                         <textarea id="settingsBio" placeholder="Tell us about yourself..."></textarea>
                         <button id="saveProfile" class="primary-button">Save Profile</button>
+
+                        <div class="settings-divider"></div>
+                        <h4>Account Credentials</h4>
+                        <p class="settings-hint">Change the username or password used when signing in.</p>
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" placeholder="Enter current password" autocomplete="current-password">
+                        <label for="newUsername">New Username</label>
+                        <input type="text" id="newUsername" placeholder="Enter a new username" autocomplete="username">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter a new password" autocomplete="new-password">
+                        <button id="saveCredentials" class="primary-button">Update Login Details</button>
+                        <p id="credentialsMessage" class="settings-message" role="status" aria-live="polite"></p>
                     </div>
                     <div class="settings-col">
                         <h4>Appearance</h4>
