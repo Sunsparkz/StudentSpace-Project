@@ -17,57 +17,157 @@
         <div class="orb orb-2"></div>
         <div class="orb orb-3"></div>
 
-        <div class="login-card">
-            <div class="logo">✦</div>
-            <p class="eyebrow">STUDENT PORTAL</p>
-            <h1>Welcome Back.</h1>
-            <p class="login-description">Sign in to access your academic dashboard.</p>
+       
+<div class="login-card">
+    <div class="logo">✦</div>
+    <p class="eyebrow">STUDENT PORTAL</p>
 
-            <form id="loginForm">
-                <label for="username">Username</label>
-                <input type="text" id="username" placeholder="Enter your username" required>
+    <!-- SIGN IN -->
+    <div id="signInSection">
+        <h1>Welcome Back.</h1>
+        <p class="login-description">
+            Sign in to access your academic dashboard.
+        </p>
 
-                <label for="password">Password</label>
-                <div class="password-wrapper">
-                    <input type="password" id="password" placeholder="Enter your password" required>
-                    <button type="button" id="togglePassword">Show</button>
-                </div>
+        <form id="loginForm">
+            <label for="loginEmail">Email Address</label>
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Enter your email"
+                required
+            >
 
-                <label for="strand">Strand</label>
-                <select id="strand" required>
-                    <option value="">Select your strand</option>
-                    <option value="ACS">ACS</option>
-                    <option value="ICT">ICT</option>
-                    <option value="EMC">EMC</option>
-                </select>
-
-                <label for="course">Course</label>
-                <select id="course" required>
-                    <option value="">Select your course</option>
-                    <option value="ACAD">ACAD</option>
-                    <option value="TECHPRO">TECHPRO</option>
-                </select>
-
-                <p id="errorMessage" role="alert" aria-live="polite"></p>
-                <button type="submit" class="login-button">Sign In →</button>
-            </form>
-
-            <p class="login-footer">Your journey. Your progress.</p>
-
-            <div class="creator-credential">
-                <div class="creator-divider"></div>
-                <p class="creator-label">ABOUT THE CREATOR</p>
-                <h3>Hi, I'm Dirk.</h3>
-                <p>I'm the creator of this website you're using. Thank you for visiting StudentSpace!</p>
-                <a href="#credentials" class="creator-credentials-link">View My Credentials →</a>
-                <div class="creator-social-links">
-                    <a href="https://github.com/Sunsparkz" target="_blank" rel="noopener" class="creator-social-btn github-btn">GitHub</a>
-                    <a href="https://www.facebook.com/dirkleonel.deocampo" target="_blank" rel="noopener" class="creator-social-btn facebook-btn">Facebook</a>
-                    <a href="mailto:dirkleoneld@gmail.com" class="creator-social-btn email-btn">Email</a>
-                </div>
+            <label for="password">Password</label>
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+                <button type="button" id="togglePassword">
+                    Show
+                </button>
             </div>
+
+            <p id="errorMessage" role="alert" aria-live="polite"></p>
+
+            <button type="submit" class="login-button">
+                Sign In →
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Don't have an account?
+            <button type="button" id="showSignUp">
+                Create Account
+            </button>
+        </p>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="signUpSection" class="hidden">
+        <h1>Create Account.</h1>
+        <p class="login-description">
+            Start your own academic journey with StudentSpace.
+        </p>
+
+        <form id="signUpForm">
+            <label for="signupFullName">Full Name</label>
+            <input
+                type="text"
+                id="signupFullName"
+                placeholder="Enter your full name"
+                required
+            >
+
+            <label for="signupUsername">Username</label>
+            <input
+                type="text"
+                id="signupUsername"
+                placeholder="Choose a username"
+                required
+            >
+
+            <label for="signupEmail">Email Address</label>
+            <input
+                type="email"
+                id="signupEmail"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="signupPassword">Password</label>
+            <input
+                type="password"
+                id="signupPassword"
+                placeholder="Create a password (at least 6 characters)"
+                minlength="6"
+                required
+            >
+
+            <label for="signupStrand">Strand</label>
+            <select id="signupStrand" required>
+                <option value="">Select your strand</option>
+                <option value="ACS">ACS</option>
+                <option value="ICT">ICT</option>
+                <option value="EMC">EMC</option>
+            </select>
+
+            <label for="signupCourse">Course</label>
+            <select id="signupCourse" required>
+                <option value="">Select your course</option>
+                <option value="ACAD">ACAD</option>
+                <option value="TECHPRO">TECHPRO</option>
+            </select>
+
+            <p id="signUpMessage" role="alert" aria-live="polite"></p>
+
+            <button type="submit" class="login-button">
+                Create Account →
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Already have an account?
+            <button type="button" id="showSignIn">
+                Sign In
+            </button>
+        </p>
+    </div>
+
+    <p class="login-footer">Your journey. Your progress.</p>
+
+    <!-- ABOUT THE CREATOR -->
+    <div class="creator-credential">
+        <div class="creator-divider"></div>
+        <p class="creator-label">ABOUT THE CREATOR</p>
+        <h3>Hi, I'm Dirk.</h3>
+        <p>
+            I'm the creator of this website you're using.
+            Thank you for visiting StudentSpace!
+        </p>
+
+        <a href="#credentials" class="creator-credentials-link">
+            View My Credentials →
+        </a>
+
+        <div class="creator-social-links">
+            <a href="https://github.com/Sunsparkz"
+               target="_blank" rel="noopener"
+               class="creator-social-btn github-btn">GitHub</a>
+
+            <a href="https://www.facebook.com/dirkleonel.deocampo"
+               target="_blank" rel="noopener"
+               class="creator-social-btn facebook-btn">Facebook</a>
+
+            <a href="mailto:dirkleoneld@gmail.com"
+               class="creator-social-btn email-btn">Email</a>
         </div>
-    </section>
+    </div>
+</div>
+
 
     <!-- ============ MAIN DASHBOARD ============ -->
     <div id="dashboardPage" class="dashboard hidden">
@@ -404,6 +504,8 @@
             </footer>
         </main>
     </div>
+    <!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script src="script.js"></script>
 </body>

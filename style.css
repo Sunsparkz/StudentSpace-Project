@@ -1776,3 +1776,39 @@ footer {
     .login-page, .login-page::before, .login-page::after, .orb { animation: none !important; }
     * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+
+/* AUTHENTICATION SWITCH */
+.auth-switch {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.auth-switch button {
+    border: none;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 4px;
+}
+
+.auth-switch button:hover {
+    text-decoration: underline;
+}
+
+#signUpMessage {
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+#signUpMessage.error {
+    color: #e05252;
+}
+
+#signUpMessage.success {
+    color: #269b69;
+}
