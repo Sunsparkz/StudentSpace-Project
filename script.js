@@ -1,9 +1,6 @@
-/* =====================================================
-   STUDENTSPACE — SUPABASE AUTH + DASHBOARD
-   Supabase Auth and profiles are online.
-   Other dashboard modules currently save per-user data
-   in this browser's localStorage.
-===================================================== */
+// =====================================================
+// STUDENTSPACE — SUPABASE AUTH + DASHBOARD
+// =====================================================
 
 // 1. SUPABASE CONNECTION
 const SUPABASE_URL = "https://cxihtreolxxbgpzrcxzk.supabase.co";
@@ -21,7 +18,6 @@ function getCurrentUserId() {
 function loadData(key, fallback) {
     const userId = getCurrentUserId();
     if (!userId) return fallback;
-
     try {
         const saved = localStorage.getItem(`${userId}_${key}`);
         return saved === null ? fallback : JSON.parse(saved);
@@ -34,13 +30,17 @@ function loadData(key, fallback) {
 function saveData(key, value) {
     const userId = getCurrentUserId();
     if (!userId) return;
-
     try {
         localStorage.setItem(`${userId}_${key}`, JSON.stringify(value));
     } catch (error) {
         console.error(`Could not save ${key}:`, error);
         alert("Unable to save data in this browser.");
     }
+}
+
+function escapeHtml(text) {
+    if (text === null || text === undefined) return "";
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
 // 3. PAGE ELEMENTS
@@ -54,10 +54,8 @@ const signUpForm = document.getElementById("signUpForm");
 function showSignIn() {
     signInSection?.classList.remove("hidden");
     signUpSection?.classList.add("hidden");
-
     const message = document.getElementById("signUpMessage");
     if (message) message.textContent = "";
-
     const error = document.getElementById("errorMessage");
     if (error) error.textContent = "";
 }
@@ -65,7 +63,6 @@ function showSignIn() {
 function showSignUp() {
     signInSection?.classList.add("hidden");
     signUpSection?.classList.remove("hidden");
-
     const message = document.getElementById("signUpMessage");
     if (message) message.textContent = "";
 }
@@ -73,11 +70,9 @@ function showSignUp() {
 document.getElementById("showSignUp")?.addEventListener("click", showSignUp);
 document.getElementById("showSignIn")?.addEventListener("click", showSignIn);
 
-// Show/hide login password
 document.getElementById("togglePassword")?.addEventListener("click", function () {
     const field = document.getElementById("password");
     if (!field) return;
-
     field.type = field.type === "password" ? "text" : "password";
     this.textContent = field.type === "password" ? "Show" : "Hide";
 });
@@ -85,11 +80,9 @@ document.getElementById("togglePassword")?.addEventListener("click", function ()
 // 4. SIGN IN WITH SUPABASE
 loginForm?.addEventListener("submit", async function (event) {
     event.preventDefault();
-
     const email = document.getElementById("loginEmail")?.value.trim();
     const password = document.getElementById("password")?.value;
     const errorMessage = document.getElementById("errorMessage");
-
     if (errorMessage) errorMessage.textContent = "";
 
     if (!email || !password) {
@@ -97,20 +90,14 @@ loginForm?.addEventListener("submit", async function (event) {
         return;
     }
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-    });
-
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
     if (error) {
         if (errorMessage) errorMessage.textContent = error.message;
         return;
     }
-
     await loadStudentDashboard(data.user);
 });
 
-// Clear login errors while the user edits the form
 ["loginEmail", "password"].forEach(id => {
     document.getElementById(id)?.addEventListener("input", () => {
         const error = document.getElementById("errorMessage");
@@ -121,7 +108,6 @@ loginForm?.addEventListener("submit", async function (event) {
 // 5. CREATE A NEW ACCOUNT
 signUpForm?.addEventListener("submit", async function (event) {
     event.preventDefault();
-
     const message = document.getElementById("signUpMessage");
     const fullName = document.getElementById("signupFullName")?.value.trim();
     const username = document.getElementById("signupUsername")?.value.trim();
@@ -130,54 +116,33 @@ signUpForm?.addEventListener("submit", async function (event) {
     const strand = document.getElementById("signupStrand")?.value || "";
     const course = document.getElementById("signupCourse")?.value || "";
 
-    if (message) {
-        message.className = "";
-        message.textContent = "";
-    }
+    if (message) { message.className = ""; message.textContent = ""; }
 
     if (!fullName || !username || !email || !password || !strand || !course) {
-        if (message) {
-            message.className = "error";
-            message.textContent = "Please complete all fields.";
-        }
+        if (message) { message.className = "error"; message.textContent = "Please complete all fields."; }
         return;
     }
-
     if (password.length < 6) {
-        if (message) {
-            message.className = "error";
-            message.textContent = "Password must be at least 6 characters.";
-        }
+        if (message) { message.className = "error"; message.textContent = "Password must be at least 6 characters."; }
         return;
     }
 
     const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-            data: { full_name: fullName, username, strand, course }
-        }
+        email, password,
+        options: { data: { full_name: fullName, username, strand, course } }
     });
 
     if (error) {
-        if (message) {
-            message.className = "error";
-            message.textContent = error.message;
-        }
+        if (message) { message.className = "error"; message.textContent = error.message; }
         return;
     }
 
     if (data.session && data.user) {
         await loadStudentDashboard(data.user);
     } else {
-        if (message) {
-            message.className = "success";
-            message.textContent = "Account created! Check your email to confirm it, then sign in.";
-        }
-
+        if (message) { message.className = "success"; message.textContent = "Account created! Check your email to confirm it, then sign in."; }
         signUpForm.reset();
         showSignIn();
-
         const error = document.getElementById("errorMessage");
         if (error) error.textContent = "Account created. Confirm your email, then sign in.";
     }
@@ -193,13 +158,12 @@ async function loadStudentDashboard(user) {
 
     if (error) {
         console.error("Profile loading error:", error);
-        alert("Your account was signed in, but the profile could not be loaded. Check your profiles table and RLS policies.");
+        alert("Your account was signed in, but the profile could not be loaded.");
         return;
     }
 
     currentUser = user;
     currentProfile = profile;
-
     setupDashboard(user);
 }
 
@@ -222,18 +186,16 @@ function setupDashboard(user) {
     const hour = new Date().getHours();
     const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     const greetingElement = document.getElementById("overviewGreeting");
-
     if (greetingElement) greetingElement.textContent = `${greeting}, ${firstName}!`;
 
     const strandElement = document.getElementById("displayStrand");
     const courseElement = document.getElementById("displayCourse");
-
     if (strandElement) strandElement.textContent = `Strand: ${currentProfile?.strand || "Not selected"}`;
     if (courseElement) courseElement.textContent = `Course: ${currentProfile?.course || "Not selected"}`;
 
-    const theme = loadData("theme", { mode: "light", accent: "#6366f1" });
+    const theme = loadData("theme", { mode: "light", accent: "#8272c9" });
     document.body.classList.toggle("dark", theme.mode === "dark");
-    document.documentElement.style.setProperty("--primary", theme.accent || "#6366f1");
+    document.documentElement.style.setProperty("--primary", theme.accent || "#8272c9");
 
     updateThemeButton(theme.mode || "light");
 
@@ -245,22 +207,16 @@ function setupDashboard(user) {
     renderNotes();
     renderSettings();
     refreshLibraryData();
-
-    if (typeof renderAchievements === "function") renderAchievements();
-    if (typeof updateTimerDisplay === "function") updateTimerDisplay();
 }
 
 // 7. LOG OUT
 document.getElementById("logoutButton")?.addEventListener("click", async function () {
     const { error } = await supabaseClient.auth.signOut();
     if (error) console.error("Sign-out error:", error);
-
     currentUser = null;
     currentProfile = null;
-
     dashboardPage?.classList.add("hidden");
     loginPage?.classList.remove("hidden");
-
     loginForm?.reset();
     signUpForm?.reset();
     showSignIn();
@@ -269,9 +225,7 @@ document.getElementById("logoutButton")?.addEventListener("click", async functio
 // 8. RESTORE A SESSION AFTER PAGE RELOAD
 async function initializeApp() {
     const { data, error } = await supabaseClient.auth.getSession();
-
     if (error) console.error("Session restore error:", error);
-
     if (data?.session?.user) {
         await loadStudentDashboard(data.session.user);
     } else {
@@ -286,28 +240,21 @@ async function initializeApp() {
 function updateThemeButton(mode) {
     const icon = document.getElementById("themeIcon");
     const text = document.getElementById("themeText");
-
     if (icon) icon.textContent = mode === "dark" ? "☀" : "☾";
     if (text) text.textContent = mode === "dark" ? "Light Mode" : "Dark Mode";
 }
 
 document.getElementById("themeToggle")?.addEventListener("click", function () {
-    const theme = loadData("theme", { mode: "light", accent: "#6366f1" });
-
+    const theme = loadData("theme", { mode: "light", accent: "#8272c9" });
     theme.mode = theme.mode === "light" ? "dark" : "light";
-
     saveData("theme", theme);
     document.body.classList.toggle("dark", theme.mode === "dark");
     updateThemeButton(theme.mode);
 });
 
 function renderSettings() {
-    const profile = loadData("profile", {
-        displayName: currentProfile?.full_name || "",
-        bio: ""
-    });
-
-    const theme = loadData("theme", { mode: "light", accent: "#6366f1" });
+    const profile = loadData("profile", { displayName: currentProfile?.full_name || "", bio: "" });
+    const theme = loadData("theme", { mode: "light", accent: "#8272c9" });
 
     const nameInput = document.getElementById("settingsName");
     const bioInput = document.getElementById("settingsBio");
@@ -327,13 +274,10 @@ function renderSettings() {
 
     document.querySelectorAll(".color-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.color === theme.accent);
-
         btn.onclick = () => {
             theme.accent = btn.dataset.color;
             saveData("theme", theme);
-
             document.documentElement.style.setProperty("--primary", theme.accent);
-
             document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
         };
@@ -342,43 +286,31 @@ function renderSettings() {
 
 document.getElementById("saveProfile")?.addEventListener("click", async function () {
     if (!currentUser || !currentProfile) return;
-
     const profile = {
         displayName: document.getElementById("settingsName").value.trim(),
         bio: document.getElementById("settingsBio").value.trim()
     };
-
-    if (!profile.displayName) {
-        alert("Please enter a display name.");
-        return;
-    }
+    if (!profile.displayName) { alert("Please enter a display name."); return; }
 
     const { error } = await supabaseClient.from("profiles")
         .update({ full_name: profile.displayName })
         .eq("id", currentUser.id);
 
-    if (error) {
-        alert(error.message);
-        return;
-    }
+    if (error) { alert(error.message); return; }
 
     currentProfile.full_name = profile.displayName;
     saveData("profile", profile);
-
     document.getElementById("profileName").textContent = profile.displayName;
 
     const firstName = profile.displayName.split(/\s+/)[0];
     const hour = new Date().getHours();
     const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-
     document.getElementById("overviewGreeting").textContent = `${greeting}, ${firstName}!`;
-
     alert("Profile saved!");
 });
 
 document.getElementById("saveCredentials")?.addEventListener("click", async function () {
     if (!currentUser || !currentProfile) return;
-
     const currentPassword = document.getElementById("currentPassword").value;
     const newUsername = document.getElementById("newUsername").value.trim();
     const newPassword = document.getElementById("newPassword").value;
@@ -389,204 +321,245 @@ document.getElementById("saveCredentials")?.addEventListener("click", async func
         message.className = `settings-message ${type}`;
     };
 
-    if (!currentPassword) {
-        return setMessage("Enter your current password to confirm changes.", "error");
-    }
-
-    if (!newUsername) {
-        return setMessage("Please enter a username.", "error");
-    }
-
-    if (newPassword && newPassword.length < 6) {
-        return setMessage("Your new password must be at least 6 characters.", "error");
-    }
+    if (!currentPassword) return setMessage("Enter your current password to confirm changes.", "error");
+    if (!newUsername) return setMessage("Please enter a username.", "error");
+    if (newPassword && newPassword.length < 6) return setMessage("Your new password must be at least 6 characters.", "error");
 
     const { error: verifyError } = await supabaseClient.auth.signInWithPassword({
-        email: currentUser.email,
-        password: currentPassword
+        email: currentUser.email, password: currentPassword
     });
-
-    if (verifyError) {
-        return setMessage("Your current password is incorrect.", "error");
-    }
+    if (verifyError) return setMessage("Your current password is incorrect.", "error");
 
     if (newUsername !== currentProfile.username) {
         const { data: duplicate, error: duplicateError } = await supabaseClient
-            .from("profiles")
-            .select("id")
-            .ilike("username", newUsername)
-            .neq("id", currentUser.id)
-            .maybeSingle();
-
+            .from("profiles").select("id").ilike("username", newUsername).neq("id", currentUser.id).maybeSingle();
         if (duplicateError) return setMessage(duplicateError.message, "error");
         if (duplicate) return setMessage("That username is already being used.", "error");
 
         const { error: usernameError } = await supabaseClient.from("profiles")
-            .update({ username: newUsername })
-            .eq("id", currentUser.id);
-
+            .update({ username: newUsername }).eq("id", currentUser.id);
         if (usernameError) return setMessage(usernameError.message, "error");
-
         currentProfile.username = newUsername;
     }
 
     if (newPassword) {
-        const { error: passwordError } = await supabaseClient.auth.updateUser({
-            password: newPassword
-        });
-
+        const { error: passwordError } = await supabaseClient.auth.updateUser({ password: newPassword });
         if (passwordError) return setMessage(passwordError.message, "error");
     }
 
     document.getElementById("currentPassword").value = "";
     document.getElementById("newPassword").value = "";
     document.getElementById("newUsername").value = currentProfile.username;
-
     setMessage("Login details updated successfully.", "success");
 });
 
 /* ==========================================
-   3. OVERVIEW & STATS
+   10. OVERVIEW & STATS
 ========================================== */
 function renderOverview() {
     const grades = loadData("studentGrades", []);
-    const validGrades = grades.filter(g => typeof g.grade === "number");
-
-    const avg = validGrades.length > 0
-        ? (validGrades.reduce((s, g) => s + g.grade, 0) / validGrades.length).toFixed(1)
-        : "—";
-
-    document.getElementById("statAvg").textContent = avg;
+    const validGrades = grades.filter(g => typeof g.grade === "number" && g.grade !== null);
+    const avg = validGrades.length > 0 ? (validGrades.reduce((s, g) => s + g.grade, 0) / validGrades.length).toFixed(1) : "—";
+    
+    const statAvg = document.getElementById("statAvg");
+    if (statAvg) statAvg.textContent = avg;
 
     const att = loadData("studentAttendance", {});
     const total = Object.keys(att).length;
     const present = Object.values(att).filter(v => v === "present").length;
-
     const attPct = total > 0 ? Math.round((present / total) * 100) + "%" : "—";
-    document.getElementById("statAtt").textContent = attPct;
+    
+    const statAtt = document.getElementById("statAtt");
+    if (statAtt) statAtt.textContent = attPct;
 
     const assignments = loadData("assignments", []);
     const pending = assignments.filter(a => !a.completed).length;
+    const statTasks = document.getElementById("statTasks");
+    if (statTasks) statTasks.textContent = pending;
 
-    document.getElementById("statTasks").textContent = pending;
-
-    const stats = loadData("studyStats", { xp: 0, streak: 0 });
-    document.getElementById("statXP").textContent = stats.xp;
-
-    // Deadlines
     const deadlinesList = document.getElementById("deadlinesList");
-    deadlinesList.innerHTML = "";
-
-    const upcoming = assignments
-        .filter(a => !a.completed)
-        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
-        .slice(0, 3);
-
-    if (upcoming.length === 0) {
-        deadlinesList.innerHTML = '<div class="list-item">No upcoming deadlines!</div>';
-    } else {
-        upcoming.forEach(a => {
-            deadlinesList.innerHTML += `<div class="list-item"><span>${a.title}</span><span>${new Date(a.deadline).toLocaleDateString()}</span></div>`;
-        });
+    if (deadlinesList) {
+        deadlinesList.innerHTML = "";
+        const upcoming = assignments.filter(a => !a.completed).sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).slice(0, 3);
+        if (upcoming.length === 0) {
+            deadlinesList.innerHTML = '<div class="list-item">No upcoming deadlines!</div>';
+        } else {
+            upcoming.forEach(a => {
+                deadlinesList.innerHTML += `<div class="list-item"><span>${escapeHtml(a.title)}</span><span>${new Date(a.deadline).toLocaleDateString()}</span></div>`;
+            });
+        }
     }
 
-    // Activity
     const activities = loadData("activities", []);
     const activityList = document.getElementById("activityList");
-
-    activityList.innerHTML = "";
-
-    if (activities.length === 0) {
-        activityList.innerHTML = '<div class="list-item">No recent activity.</div>';
-    } else {
-        activities.slice(-5).reverse().forEach(act => {
-            activityList.innerHTML += `<div class="list-item"><span>${act.text}</span><span>${new Date(act.date).toLocaleDateString()}</span></div>`;
-        });
+    if (activityList) {
+        activityList.innerHTML = "";
+        if (activities.length === 0) {
+            activityList.innerHTML = '<div class="list-item">No recent activity.</div>';
+        } else {
+            activities.slice(-5).reverse().forEach(act => {
+                activityList.innerHTML += `<div class="list-item"><span>${escapeHtml(act.text)}</span><span>${new Date(act.date).toLocaleDateString()}</span></div>`;
+            });
+        }
     }
-
-    renderAchievements();
 }
 
 function addActivity(text) {
     const activities = loadData("activities", []);
-
-    activities.push({
-        text,
-        date: new Date().toISOString()
-    });
-
+    activities.push({ text, date: new Date().toISOString() });
     saveData("activities", activities.slice(-20));
     renderOverview();
 }
 
 /* ==========================================
-   4. GRADES & CHART
+   11. GRADES MANAGEMENT
 ========================================== */
-const defaultSubjects = [
-    { name: "Pag-aaral sa Kasaysayan", code: "SOC100", grade: 91 },
-    { name: "General Mathematics", code: "MATH100", grade: 97 },
-    { name: "Earth and Life Science", code: "SCI100", grade: 87 },
-    { name: "English", code: "ENG100", grade: 92 },
-    { name: "Filipino", code: "FIL100", grade: 93 },
-    { name: "Life and Career Skills", code: "LCS100", grade: 95 },
-    { name: "ICT", code: "ICT100", grade: 97 }
-];
-
 function renderGrades() {
     let subjects = loadData("studentGrades", []);
-
     const table = document.getElementById("gradesTable");
     const chart = document.getElementById("gradeChart");
+    const gradeMessage = document.getElementById("gradeMessage");
+    if (gradeMessage) gradeMessage.textContent = "";
 
     table.innerHTML = "";
     chart.innerHTML = "";
 
+    let totalGrade = 0;
+    let gradedCount = 0;
+
     subjects.forEach((s, i) => {
-        const valid = typeof s.grade === "number";
-        const status = valid ? (s.grade >= 75 ? "Passed" : "Failed") : "Not entered";
-        const statusClass = valid ? (s.grade >= 75 ? "status-passed" : "status-failed") : "";
+        const hasGrade = s.grade !== null && s.grade !== undefined && s.grade !== "";
+        const gradeVal = hasGrade ? parseFloat(s.grade) : null;
+        let status = "Not Entered";
+        let statusClass = "";
+
+        if (hasGrade) {
+            totalGrade += gradeVal;
+            gradedCount++;
+            status = gradeVal >= 75 ? "Passed" : "Failed";
+            statusClass = gradeVal >= 75 ? "status-passed" : "status-failed";
+        }
 
         table.innerHTML += `<tr>
-            <td>${s.name}</td>
-            <td>${s.code}</td>
-            <td><input class="grade-input" type="number" min="0" max="100" value="${valid ? s.grade : ""}" data-index="${i}"></td>
+            <td>${escapeHtml(s.name)}</td>
+            <td>${escapeHtml(s.code)}</td>
+            <td>${hasGrade ? gradeVal : '<span style="color:var(--muted)">—</span>'}</td>
             <td><span class="grade-status ${statusClass}">${status}</span></td>
+            <td>
+                <button class="btn-sm btn-complete" onclick="editGrade(${i})" title="Edit">✎</button>
+                <button class="btn-sm btn-delete" onclick="deleteGrade(${i})" title="Delete Subject">✕</button>
+                ${hasGrade ? `<button class="btn-sm btn-clear" onclick="clearGrade(${i})" title="Clear Grade">⌫</button>` : ''}
+            </td>
         </tr>`;
 
-        if (valid) {
-            chart.innerHTML += `<div class="bar" style="height: ${s.grade}%" title="${s.code}: ${s.grade}"><span class="bar-label">${s.code}</span></div>`;
+        if (hasGrade) {
+            chart.innerHTML += `<div class="bar" style="height: ${gradeVal}%; background: ${gradeVal >= 75 ? 'var(--green)' : 'var(--pink)'}" title="${escapeHtml(s.code)}: ${gradeVal}"><span class="bar-label">${escapeHtml(s.code)}</span></div>`;
         }
     });
 
-    table.querySelectorAll(".grade-input").forEach(input => {
-        input.addEventListener("change", function () {
-            const idx = this.dataset.index;
-            const val = parseFloat(this.value);
-
-            if (this.value === "") subjects[idx].grade = null;
-            else if (val >= 0 && val <= 100) subjects[idx].grade = val;
-            else {
-                alert("Enter a grade between 0 and 100");
-                return;
-            }
-
-            saveData("studentGrades", subjects);
-            renderGrades();
-            renderOverview();
-        });
-    });
+    const avg = gradedCount > 0 ? (totalGrade / gradedCount).toFixed(1) : "—";
+    const statAvg = document.getElementById("statAvg");
+    if (statAvg) statAvg.textContent = avg;
 }
 
-document.getElementById("resetGrades").addEventListener("click", function () {
-    if (confirm("Reset all grades?")) {
+window.editGrade = function(index) {
+    const subjects = loadData("studentGrades", []);
+    const s = subjects[index];
+    document.getElementById("gradeEditId").value = index;
+    document.getElementById("gradeSubject").value = s.name;
+    document.getElementById("gradeCode").value = s.code;
+    document.getElementById("gradeValue").value = s.grade !== null && s.grade !== undefined ? s.grade : "";
+    document.getElementById("gradeSubmitBtn").textContent = "Update Subject";
+    document.getElementById("gradeCancelEditBtn").classList.remove("hidden");
+};
+
+window.deleteGrade = function(index) {
+    if (confirm("Are you sure you want to delete this subject and its grade?")) {
+        const subjects = loadData("studentGrades", []);
+        subjects.splice(index, 1);
+        saveData("studentGrades", subjects);
+        renderGrades();
+        addActivity("Deleted a subject from grades");
+    }
+};
+
+window.clearGrade = function(index) {
+    const subjects = loadData("studentGrades", []);
+    subjects[index].grade = null;
+    saveData("studentGrades", subjects);
+    renderGrades();
+    addActivity("Cleared grade for a subject");
+};
+
+document.getElementById("gradeForm")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const editId = document.getElementById("gradeEditId").value;
+    const name = document.getElementById("gradeSubject").value.trim();
+    const code = document.getElementById("gradeCode").value.trim();
+    const gradeStr = document.getElementById("gradeValue").value.trim();
+    const gradeMessage = document.getElementById("gradeMessage");
+
+    if (!name || !code) {
+        gradeMessage.textContent = "Subject name and code are required.";
+        gradeMessage.className = "settings-message error";
+        return;
+    }
+
+    let grade = null;
+    if (gradeStr !== "") {
+        grade = parseFloat(gradeStr);
+        if (isNaN(grade) || grade < 0 || grade > 100) {
+            gradeMessage.textContent = "Grade must be a number between 0 and 100.";
+            gradeMessage.className = "settings-message error";
+            return;
+        }
+    }
+
+    const subjects = loadData("studentGrades", []);
+
+    if (editId !== "") {
+        subjects[parseInt(editId)] = { name, code, grade };
+        gradeMessage.textContent = "Subject updated successfully!";
+        gradeMessage.className = "settings-message success";
+        addActivity(`Updated grade for ${name}`);
+    } else {
+        if (subjects.some(s => s.code.toLowerCase() === code.toLowerCase())) {
+            gradeMessage.textContent = "A subject with this code already exists.";
+            gradeMessage.className = "settings-message error";
+            return;
+        }
+        subjects.push({ name, code, grade });
+        gradeMessage.textContent = "Subject added successfully!";
+        gradeMessage.className = "settings-message success";
+        addActivity(`Added new subject: ${name}`);
+    }
+
+    saveData("studentGrades", subjects);
+    resetGradeForm();
+    renderGrades();
+});
+
+document.getElementById("gradeCancelEditBtn")?.addEventListener("click", resetGradeForm);
+
+function resetGradeForm() {
+    document.getElementById("gradeForm").reset();
+    document.getElementById("gradeEditId").value = "";
+    document.getElementById("gradeSubmitBtn").textContent = "Add Subject";
+    document.getElementById("gradeCancelEditBtn").classList.add("hidden");
+    const gradeMessage = document.getElementById("gradeMessage");
+    if (gradeMessage) { gradeMessage.textContent = ""; gradeMessage.className = "settings-message"; }
+}
+
+document.getElementById("resetGrades")?.addEventListener("click", function () {
+    if (confirm("Are you sure you want to delete ALL subjects and grades? This cannot be undone.")) {
         saveData("studentGrades", []);
         renderGrades();
-        renderOverview();
+        addActivity("Reset all grades");
     }
 });
 
 /* ==========================================
-   5. ATTENDANCE
+   12. ATTENDANCE
 ========================================== */
 let calendarDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const firstSchoolDate = new Date(2026, 6, 1);
@@ -600,24 +573,15 @@ function getLocalDate(d = new Date()) {
 function renderAttendance() {
     const att = loadData("studentAttendance", {});
     const days = document.getElementById("calendarDays");
-
     days.innerHTML = "";
-
     const y = calendarDate.getFullYear();
     const m = calendarDate.getMonth();
 
-    document.getElementById("calendarMonth").textContent =
-        calendarDate.toLocaleDateString("en-US", {
-            month: "long",
-            year: "numeric"
-        });
-
+    document.getElementById("calendarMonth").textContent = calendarDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
     const firstDay = new Date(y, m, 1).getDay();
     const daysInMonth = new Date(y, m + 1, 0).getDate();
 
-    for (let i = 0; i < firstDay; i++) {
-        days.innerHTML += '<div class="calendar-day empty"></div>';
-    }
+    for (let i = 0; i < firstDay; i++) days.innerHTML += '<div class="calendar-day empty"></div>';
 
     for (let d = 1; d <= daysInMonth; d++) {
         const date = new Date(y, m, d);
@@ -625,10 +589,7 @@ function renderAttendance() {
         const status = att[key];
         const isToday = key === getLocalDate();
         const isSelected = key === selectedDate;
-
-        const disabled = date < firstSchoolDate ||
-            date > lastSchoolDate ||
-            date > new Date();
+        const disabled = date < firstSchoolDate || date > lastSchoolDate || date > new Date();
 
         days.innerHTML += `<button class="calendar-day ${status ? 'day-' + status : ''} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" ${disabled ? 'disabled' : ''} data-date="${key}">
             <span>${d}</span>${status ? '<span class="day-indicator"></span>' : ''}
@@ -638,80 +599,47 @@ function renderAttendance() {
     days.querySelectorAll(".calendar-day:not(.empty)").forEach(btn => {
         btn.addEventListener("click", function () {
             selectedDate = this.dataset.date;
-
-            document.getElementById("selectedDate").textContent =
-                new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", {
-                    weekday: "long",
-                    month: "long",
-                    day: "numeric"
-                });
-
-            document.getElementById("attendanceStatus").value =
-                att[selectedDate] || "present";
-
+            document.getElementById("selectedDate").textContent = new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+            document.getElementById("attendanceStatus").value = att[selectedDate] || "present";
             renderAttendance();
         });
     });
 
     const total = Object.keys(att).length;
     const present = Object.values(att).filter(v => v === "present").length;
-
-    document.getElementById("attPercent").textContent =
-        total > 0 ? `${Math.round((present / total) * 100)}% Present` : "0% Present";
+    document.getElementById("attPercent").textContent = total > 0 ? `${Math.round((present / total) * 100)}% Present` : "0% Present";
 }
 
-document.getElementById("previousMonth").addEventListener("click", () => {
-    calendarDate.setMonth(calendarDate.getMonth() - 1);
-    renderAttendance();
-});
-
-document.getElementById("nextMonth").addEventListener("click", () => {
-    calendarDate.setMonth(calendarDate.getMonth() + 1);
-    renderAttendance();
-});
-
+document.getElementById("previousMonth").addEventListener("click", () => { calendarDate.setMonth(calendarDate.getMonth() - 1); renderAttendance(); });
+document.getElementById("nextMonth").addEventListener("click", () => { calendarDate.setMonth(calendarDate.getMonth() + 1); renderAttendance(); });
 document.getElementById("saveAttendance").addEventListener("click", function () {
     const att = loadData("studentAttendance", {});
     const status = document.getElementById("attendanceStatus").value;
-
-    if (status === "none") {
-        delete att[selectedDate];
-    } else {
-        att[selectedDate] = status;
-    }
-
+    if (status === "none") delete att[selectedDate];
+    else att[selectedDate] = status;
     saveData("studentAttendance", att);
     renderAttendance();
     renderOverview();
 });
 
 /* ==========================================
-   6. ASSIGNMENTS
+   13. ASSIGNMENTS
 ========================================== */
 function renderAssignments() {
     const assignments = loadData("assignments", []);
     const list = document.getElementById("assignmentsList");
-
     list.innerHTML = "";
-
     assignments.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
 
     assignments.forEach(a => {
-        const dl = new Date(a.deadline);
-        dl.setHours(0, 0, 0, 0);
-
+        const dl = new Date(a.deadline); dl.setHours(0, 0, 0, 0);
         const diff = Math.ceil((dl - today) / (1000 * 60 * 60 * 24));
-
-        let cls = a.completed
-            ? "completed"
-            : (diff < 0 ? "overdue" : (diff <= 3 ? "upcoming" : ""));
+        let cls = a.completed ? "completed" : (diff < 0 ? "overdue" : (diff <= 3 ? "upcoming" : ""));
 
         list.innerHTML += `<div class="task-card ${cls}">
-            <h5>${a.title}</h5>
-            <p>${a.subject}</p>
+            <h5>${escapeHtml(a.title)}</h5>
+            <p>${escapeHtml(a.subject)}</p>
             <div class="task-meta">
                 <span>${dl.toLocaleDateString()}</span>
                 <div class="task-actions">
@@ -726,16 +654,12 @@ function renderAssignments() {
         btn.onclick = () => {
             const assn = loadData("assignments", []);
             const item = assn.find(a => a.id === btn.dataset.id);
-
             if (item) {
                 item.completed = true;
                 saveData("assignments", assn);
-
                 const stats = loadData("studyStats", { xp: 0, streak: 0 });
                 stats.xp = (stats.xp || 0) + 10;
-
                 saveData("studyStats", stats);
-
                 addActivity(`Completed "${item.title}"`);
                 renderAssignments();
                 renderOverview();
@@ -747,7 +671,6 @@ function renderAssignments() {
         btn.onclick = () => {
             let assn = loadData("assignments", []);
             assn = assn.filter(a => a.id !== btn.dataset.id);
-
             saveData("assignments", assn);
             renderAssignments();
             renderOverview();
@@ -757,9 +680,7 @@ function renderAssignments() {
 
 document.getElementById("assignmentForm").addEventListener("submit", function (e) {
     e.preventDefault();
-
     const assn = loadData("assignments", []);
-
     assn.push({
         id: Date.now().toString(),
         title: document.getElementById("assnTitle").value,
@@ -767,84 +688,153 @@ document.getElementById("assignmentForm").addEventListener("submit", function (e
         deadline: document.getElementById("assnDeadline").value,
         completed: false
     });
-
     saveData("assignments", assn);
-
     this.reset();
-
     addActivity("Added new assignment");
     renderAssignments();
     renderOverview();
 });
 
 /* ==========================================
-   7. SCHEDULE
+   14. SCHEDULE MANAGEMENT
 ========================================== */
 function renderSchedule() {
-    const schedule = loadData("schedule", {
-        Monday: [],
-        Tuesday: [],
-        Wednesday: [],
-        Thursday: [],
-        Friday: []
-    });
-
+    const schedule = loadData("schedule", { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] });
     const grid = document.getElementById("scheduleGrid");
     grid.innerHTML = "";
 
     ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].forEach(day => {
-        let items = schedule[day].sort((a, b) => a.time.localeCompare(b.time));
-
+        let items = schedule[day].sort((a, b) => a.startTime.localeCompare(b.startTime));
         let html = `<div class="schedule-day"><h5>${day}</h5>`;
 
-        items.forEach(item => {
-            html += `<div class="schedule-item"><strong>${item.subject}</strong><small>${item.time} · ${item.room || ''}</small></div>`;
-        });
-
+        if (items.length === 0) {
+            html += `<p style="color:var(--muted); font-size:12px; padding:10px 0;">No classes scheduled.</p>`;
+        } else {
+            items.forEach(item => {
+                html += `
+                <div class="schedule-item">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div>
+                            <strong>${escapeHtml(item.subject)}</strong>
+                            <small>${item.startTime} - ${item.endTime} · ${escapeHtml(item.room || 'TBA')}</small>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn-sm btn-complete" onclick="editScheduleItem('${day}', '${item.id}')" title="Edit">✎</button>
+                            <button class="btn-sm btn-delete" onclick="deleteScheduleItem('${day}', '${item.id}')" title="Delete">✕</button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
         html += `</div>`;
         grid.innerHTML += html;
     });
 }
 
-document.getElementById("scheduleForm").addEventListener("submit", function (e) {
+window.editScheduleItem = function(day, id) {
+    const schedule = loadData("schedule", { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] });
+    const item = schedule[day].find(i => i.id === id);
+    if (!item) return;
+
+    document.getElementById("schedEditId").value = id;
+    document.getElementById("schedDay").value = day;
+    document.getElementById("schedStartTime").value = item.startTime;
+    document.getElementById("schedEndTime").value = item.endTime;
+    document.getElementById("schedSubject").value = item.subject;
+    document.getElementById("schedRoom").value = item.room || "";
+    
+    document.getElementById("schedSubmitBtn").textContent = "Update Class";
+    document.getElementById("schedCancelEditBtn").classList.remove("hidden");
+};
+
+window.deleteScheduleItem = function(day, id) {
+    if (confirm("Are you sure you want to remove this class from your schedule?")) {
+        const schedule = loadData("schedule", { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] });
+        schedule[day] = schedule[day].filter(i => i.id !== id);
+        saveData("schedule", schedule);
+        renderSchedule();
+        addActivity(`Removed class from ${day}`);
+    }
+};
+
+document.getElementById("scheduleForm")?.addEventListener("submit", function (e) {
     e.preventDefault();
-
-    const schedule = loadData("schedule", {
-        Monday: [],
-        Tuesday: [],
-        Wednesday: [],
-        Thursday: [],
-        Friday: []
-    });
-
+    const editId = document.getElementById("schedEditId").value;
     const day = document.getElementById("schedDay").value;
+    const startTime = document.getElementById("schedStartTime").value;
+    const endTime = document.getElementById("schedEndTime").value;
+    const subject = document.getElementById("schedSubject").value.trim();
+    const room = document.getElementById("schedRoom").value.trim();
+    const scheduleMessage = document.getElementById("scheduleMessage");
 
-    schedule[day].push({
-        time: document.getElementById("schedTime").value,
-        subject: document.getElementById("schedSubject").value,
-        room: document.getElementById("schedRoom").value
+    if (!subject || !startTime || !endTime) {
+        scheduleMessage.textContent = "Subject, start time, and end time are required.";
+        scheduleMessage.className = "settings-message error";
+        return;
+    }
+
+    if (startTime >= endTime) {
+        scheduleMessage.textContent = "End time must be after start time.";
+        scheduleMessage.className = "settings-message error";
+        return;
+    }
+
+    const schedule = loadData("schedule", { Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [] });
+
+    const hasOverlap = schedule[day].some(item => {
+        if (editId !== "" && item.id === editId) return false;
+        return (startTime < item.endTime && endTime > item.startTime);
     });
+
+    if (hasOverlap) {
+        scheduleMessage.textContent = "Warning: This class overlaps with another class on this day!";
+        scheduleMessage.className = "settings-message error";
+        return;
+    }
+
+    if (editId !== "") {
+        const index = schedule[day].findIndex(i => i.id === editId);
+        if (index !== -1) schedule[day][index] = { id: editId, day, startTime, endTime, subject, room };
+        scheduleMessage.textContent = "Class updated successfully!";
+        scheduleMessage.className = "settings-message success";
+        addActivity(`Updated schedule for ${subject}`);
+    } else {
+        const newId = Date.now().toString();
+        schedule[day].push({ id: newId, day, startTime, endTime, subject, room });
+        scheduleMessage.textContent = "Class added successfully!";
+        scheduleMessage.className = "settings-message success";
+        addActivity(`Added ${subject} to ${day} schedule`);
+    }
 
     saveData("schedule", schedule);
-
-    this.reset();
+    resetScheduleForm();
     renderSchedule();
 });
 
+document.getElementById("schedCancelEditBtn")?.addEventListener("click", resetScheduleForm);
+
+function resetScheduleForm() {
+    document.getElementById("scheduleForm").reset();
+    document.getElementById("schedEditId").value = "";
+    document.getElementById("schedSubmitBtn").textContent = "Add Class";
+    document.getElementById("schedCancelEditBtn").classList.add("hidden");
+    const scheduleMessage = document.getElementById("scheduleMessage");
+    if (scheduleMessage) { scheduleMessage.textContent = ""; scheduleMessage.className = "settings-message"; }
+}
+
 /* ==========================================
-   8. NOTES
+   15. NOTES
 ========================================== */
 function renderNotes() {
     const notes = loadData("notes", []);
     const grid = document.getElementById("notesGrid");
-
     grid.innerHTML = "";
 
     notes.forEach(n => {
         grid.innerHTML += `<div class="note-card">
-            ${n.subject ? `<span class="note-subject">${n.subject}</span>` : ''}
-            <h5>${n.title}</h5>
-            <textarea class="note-content" data-id="${n.id}" rows="4">${n.content}</textarea>
+            ${n.subject ? `<span class="note-subject">${escapeHtml(n.subject)}</span>` : ''}
+            <h5>${escapeHtml(n.title)}</h5>
+            <textarea class="note-content" data-id="${n.id}" rows="4">${escapeHtml(n.content)}</textarea>
             <div class="task-meta">
                 <span>${new Date(n.date).toLocaleDateString()}</span>
                 <button class="btn-sm btn-delete" data-id="${n.id}">✕</button>
@@ -856,11 +846,7 @@ function renderNotes() {
         ta.addEventListener("input", function () {
             const notes = loadData("notes", []);
             const note = notes.find(n => n.id === this.dataset.id);
-
-            if (note) {
-                note.content = this.value;
-                saveData("notes", notes);
-            }
+            if (note) { note.content = this.value; saveData("notes", notes); }
         });
     });
 
@@ -868,7 +854,6 @@ function renderNotes() {
         btn.onclick = () => {
             let notes = loadData("notes", []);
             notes = notes.filter(n => n.id !== btn.dataset.id);
-
             saveData("notes", notes);
             renderNotes();
         };
@@ -877,9 +862,7 @@ function renderNotes() {
 
 document.getElementById("noteForm").addEventListener("submit", function (e) {
     e.preventDefault();
-
     const notes = loadData("notes", []);
-
     notes.push({
         id: Date.now().toString(),
         title: document.getElementById("noteTitle").value,
@@ -887,16 +870,14 @@ document.getElementById("noteForm").addEventListener("submit", function (e) {
         content: "",
         date: new Date().toISOString()
     });
-
     saveData("notes", notes);
     this.reset();
-
     addActivity("Created a new note");
     renderNotes();
 });
 
 /* ==========================================
-   9. SUBJECT LIBRARY
+   16. SUBJECT LIBRARY
 ========================================== */
 const libraryResources = [
     { id: "yt-fcc", platform: "YouTube", topic: "PROGRAMMING", title: "freeCodeCamp.org", desc: "Full-length beginner courses on HTML, CSS, JavaScript, Python and more.", url: "https://www.youtube.com/@freecodecamp" },
@@ -927,14 +908,7 @@ const libraryCount = document.getElementById("libraryCount");
 
 let activePlatform = "All";
 let savedResources = [];
-
-const platformIcons = {
-    YouTube: "▶",
-    GitHub: "⌥",
-    Docs: "❐",
-    Courses: "✎",
-    Practice: "⚑"
-};
+const platformIcons = { YouTube: "▶", GitHub: "⌥", Docs: "❐", Courses: "✎", Practice: "⚑" };
 
 function refreshLibraryData() {
     savedResources = loadData("savedResources", []);
@@ -943,56 +917,35 @@ function refreshLibraryData() {
 }
 
 function buildLibraryFilters() {
-    const platforms = ["All", "★ My Saved"].concat(
-        Array.from(new Set(libraryResources.map(r => r.platform)))
-    );
-
+    const platforms = ["All", "★ My Saved"].concat(Array.from(new Set(libraryResources.map(r => r.platform))));
     libraryFilters.innerHTML = "";
-
     platforms.forEach(function (platform) {
         const chip = document.createElement("button");
-
         chip.type = "button";
         chip.className = "chip" + (platform === activePlatform ? " active" : "");
         chip.textContent = platform;
-
         chip.addEventListener("click", function () {
             activePlatform = platform;
             buildLibraryFilters();
             renderLibrary();
         });
-
         libraryFilters.appendChild(chip);
     });
 }
 
 function renderLibrary() {
     const query = librarySearch.value.trim().toLowerCase();
-
     const results = libraryResources.filter(function (item) {
         let matchesPlatform = activePlatform === "All";
-
-        if (activePlatform === "★ My Saved") {
-            matchesPlatform = savedResources.includes(item.id);
-        } else if (activePlatform !== "All") {
-            matchesPlatform = item.platform === activePlatform;
-        }
-
-        const text = (
-            item.title + " " +
-            item.desc + " " +
-            item.topic + " " +
-            item.platform
-        ).toLowerCase();
-
+        if (activePlatform === "★ My Saved") matchesPlatform = savedResources.includes(item.id);
+        else if (activePlatform !== "All") matchesPlatform = item.platform === activePlatform;
+        const text = (item.title + " " + item.desc + " " + item.topic + " " + item.platform).toLowerCase();
         return matchesPlatform && text.includes(query);
     });
 
     libraryGrid.innerHTML = "";
-
     results.forEach(function (item, index) {
         const isSaved = savedResources.includes(item.id);
-
         const card = document.createElement("a");
         card.className = "resource-card";
         card.href = item.url;
@@ -1002,7 +955,6 @@ function renderLibrary() {
 
         const top = document.createElement("div");
         top.className = "resource-top";
-
         const badge = document.createElement("span");
         badge.className = "platform-badge";
         badge.dataset.platform = item.platform;
@@ -1010,33 +962,28 @@ function renderLibrary() {
 
         const saveBtn = document.createElement("button");
         saveBtn.type = "button";
-        saveBtn.className = "save-btn" + (isSaved ? " saved" : "");
+        saveBtn.className = "btn-sm" + (isSaved ? " btn-complete" : " btn-clear");
+        saveBtn.style.marginLeft = "8px";
         saveBtn.innerHTML = isSaved ? "★ Saved" : "☆ Save";
 
         saveBtn.addEventListener("click", function (event) {
             event.preventDefault();
             event.stopPropagation();
-
-            if (savedResources.includes(item.id)) {
-                savedResources = savedResources.filter(id => id !== item.id);
-            } else {
+            if (savedResources.includes(item.id)) savedResources = savedResources.filter(id => id !== item.id);
+            else {
                 savedResources.push(item.id);
                 addActivity(`Saved "${item.title}" to library`);
             }
-
             saveData("savedResources", savedResources);
             renderLibrary();
         });
 
         top.append(badge, saveBtn);
-
         const topic = document.createElement("span");
         topic.className = "resource-topic";
         topic.textContent = item.topic;
-
         const title = document.createElement("h5");
         title.textContent = item.title;
-
         const desc = document.createElement("p");
         desc.textContent = item.desc;
 
@@ -1045,229 +992,28 @@ function renderLibrary() {
     });
 
     libraryEmpty.classList.toggle("hidden", results.length > 0);
-
-    libraryCount.textContent =
-        results.length + (results.length === 1 ? " resource" : " resources");
+    libraryCount.textContent = results.length + (results.length === 1 ? " resource" : " resources");
 }
 
 librarySearch.addEventListener("input", renderLibrary);
 
 /* ==========================================
-   10. FOCUS TIMER & ACHIEVEMENTS
-========================================== */
-let timerInterval = null;
-let timerRemaining = 25 * 60;
-let timerIsBreak = false;
-let timerRunning = false;
-
-function updateTimerDisplay() {
-    const minutes = Math.floor(timerRemaining / 60);
-    const seconds = timerRemaining % 60;
-
-    document.getElementById("timerDisplay").textContent =
-        `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-
-    document.getElementById("timerMode").textContent =
-        timerIsBreak ? "Break Time" : "Focus Mode";
-
-    document.getElementById("timerStart").textContent =
-        timerRunning ? "Pause" : "Start";
-}
-
-function resetTimer() {
-    clearInterval(timerInterval);
-
-    timerInterval = null;
-    timerRunning = false;
-    timerIsBreak = false;
-
-    timerRemaining =
-        Math.max(1, Number(document.getElementById("focusDuration").value) || 25) * 60;
-
-    updateTimerDisplay();
-}
-
-function finishTimerSession() {
-    clearInterval(timerInterval);
-
-    timerInterval = null;
-    timerRunning = false;
-
-    if (!timerIsBreak) {
-        const stats = loadData("studyStats", {
-            xp: 0,
-            streak: 0,
-            lastStudyDate: ""
-        });
-
-        const today = getLocalDate();
-
-        stats.xp = (stats.xp || 0) + 25;
-
-        if (stats.lastStudyDate !== today) {
-            const yesterday = new Date();
-            yesterday.setDate(yesterday.getDate() - 1);
-
-            stats.streak = stats.lastStudyDate === getLocalDate(yesterday)
-                ? (stats.streak || 0) + 1
-                : 1;
-
-            stats.lastStudyDate = today;
-        }
-
-        saveData("studyStats", stats);
-
-        addActivity("Completed a focus session (+25 XP)");
-
-        alert("Focus session completed! You earned 25 XP.");
-
-        timerIsBreak = true;
-
-        timerRemaining =
-            Math.max(1, Number(document.getElementById("breakDuration").value) || 5) * 60;
-
-    } else {
-        timerIsBreak = false;
-
-        timerRemaining =
-            Math.max(1, Number(document.getElementById("focusDuration").value) || 25) * 60;
-
-        alert("Break finished. Ready for another focus session?");
-    }
-
-    updateTimerDisplay();
-    renderAchievements();
-}
-
-document.getElementById("timerStart").addEventListener("click", function () {
-    if (timerRunning) {
-        clearInterval(timerInterval);
-
-        timerInterval = null;
-        timerRunning = false;
-
-        updateTimerDisplay();
-        return;
-    }
-
-    timerRunning = true;
-    updateTimerDisplay();
-
-    timerInterval = setInterval(() => {
-        timerRemaining -= 1;
-
-        updateTimerDisplay();
-
-        if (timerRemaining <= 0) {
-            finishTimerSession();
-        }
-    }, 1000);
-});
-
-document.getElementById("timerReset").addEventListener("click", resetTimer);
-
-document.getElementById("focusDuration").addEventListener("change", () => {
-    if (!timerRunning && !timerIsBreak) {
-        resetTimer();
-    }
-});
-
-function renderAchievements() {
-    const stats = loadData("studyStats", {
-        xp: 0,
-        streak: 0
-    });
-
-    const xp = stats.xp || 0;
-    const streak = stats.streak || 0;
-    const levelProgress = xp % 100;
-
-    document.getElementById("streakCount").textContent = streak;
-    document.getElementById("xpBar").style.width = `${levelProgress}%`;
-
-    document.getElementById("xpText").textContent =
-        `${levelProgress} / 100 XP to next level`;
-
-    const badges = [
-        {
-            title: "First Focus",
-            detail: "Complete your first focus session",
-            earned: xp >= 25,
-            icon: "◷"
-        },
-        {
-            title: "Getting Started",
-            detail: "Earn 100 XP",
-            earned: xp >= 100,
-            icon: "✦"
-        },
-        {
-            title: "Dedicated Learner",
-            detail: "Earn 250 XP",
-            earned: xp >= 250,
-            icon: "★"
-        },
-        {
-            title: "3-Day Streak",
-            detail: "Study on 3 different days",
-            earned: streak >= 3,
-            icon: "🔥"
-        }
-    ];
-
-    const grid = document.getElementById("badgesGrid");
-    grid.innerHTML = "";
-
-    badges.forEach(badge => {
-        const item = document.createElement("div");
-        item.className = `achievement-badge${badge.earned ? " earned" : ""}`;
-
-        const icon = document.createElement("span");
-        icon.className = "achievement-icon";
-        icon.textContent = badge.icon;
-
-        const title = document.createElement("strong");
-        title.textContent = badge.title;
-
-        const detail = document.createElement("small");
-        detail.textContent = badge.detail;
-
-        item.append(icon, title, detail);
-        grid.appendChild(item);
-    });
-}
-
-/* ==========================================
-   11. LIVE CLOCK
+   17. LIVE CLOCK & INIT
 ========================================== */
 function updateClock() {
     const clock = document.getElementById("liveClock");
-
     if (!clock) return;
-
     clock.textContent = new Date().toLocaleString("en-PH", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true
+        weekday: "short", month: "short", day: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
     });
 }
-
 updateClock();
 setInterval(updateClock, 1000);
 
-/* ==========================================
-   12. NAVIGATION & INIT
-========================================== */
 document.querySelectorAll(".nav-link").forEach(link => {
     link.addEventListener("click", function () {
-        document.querySelectorAll(".nav-link").forEach(l => {
-            l.classList.remove("active");
-        });
-
+        document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
         this.classList.add("active");
     });
 });
